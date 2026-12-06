@@ -317,7 +317,7 @@ function fastlyHint(headers) {
         return true;
     return Object.keys(headers || {}).some((k) => /^fastly-|^x-fastly-/i.test(k));
 }
-function byProvider(headers, provider, edgeOnly) {
+function byProvider(headers, provider, edgeOnly, explicit) {
     const h = (name) => getHeader(headers, name);
     switch (provider) {
         case 'cloudflare': {
@@ -355,8 +355,8 @@ function byProvider(headers, provider, edgeOnly) {
                 return result(fastlyHint(headers) ? 'fastly' : 'x-cache', classifyXCacheList(v, hits, edgeOnly));
             if (v === undefined && hits !== undefined)
                 return result('fastly', classifyXCacheList(undefined, hits, edgeOnly));
-            if (provider === 'fastly' && v !== undefined)
-                return result('fastly', unknownWith(v.trim()));
+            if (explicit && v !== undefined)
+                return result(provider, unknownWith(v.trim()));
             return null;
         }
         case 'cache-status': {
@@ -380,7 +380,7 @@ export function classifyCache(headers, options) {
     const useAge = opts.useAge !== false;
     const wanted = opts.provider && opts.provider !== 'auto' ? opts.provider : null;
     if (wanted) {
-        const r = byProvider(headers, wanted, edgeOnly);
+        const r = byProvider(headers, wanted, edgeOnly, true);
         return r || { status: 'unknown', provider: wanted, layer: '', detail: '' };
     }
     for (const p of DETECTION_ORDER) {
