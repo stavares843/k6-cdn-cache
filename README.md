@@ -3,6 +3,8 @@
 Measure the CDN cache hit rate of a k6 load test, and fail the run when it
 drops below a threshold.
 
+![Terminal animation of k6-cdn-cache running](https://raw.githubusercontent.com/stavares843/k6-cdn-cache/main/docs/k6-cdn-cache.gif)
+
 A **k6 module** (TypeScript built to one ES module plus its classifier, k6
 built-ins only) that reads each response's cache headers, classifies it as a
 **hit**, **miss**, **bypass** or **unknown**, records that in k6 metrics, and
