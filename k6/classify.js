@@ -22,43 +22,34 @@ function result(provider, p) {
 function unknownWith(detail) {
     return { status: 'unknown', layer: '', detail };
 }
+/** For single-value headers; a hit is always at the edge. */
+function classifyValue(value, table) {
+    const v = value.trim().toUpperCase();
+    if (table.hit.indexOf(v) !== -1)
+        return { status: 'hit', layer: 'edge', detail: v };
+    if (table.miss.indexOf(v) !== -1)
+        return { status: 'miss', layer: '', detail: v };
+    if (table.bypass.indexOf(v) !== -1)
+        return { status: 'bypass', layer: '', detail: v };
+    return unknownWith(v);
+}
+const CLOUDFLARE = {
+    hit: ['HIT', 'STALE', 'UPDATING', 'REVALIDATED'],
+    miss: ['MISS', 'EXPIRED'],
+    bypass: ['BYPASS', 'DYNAMIC', 'NONE', 'UNKNOWN'],
+};
+const VERCEL = {
+    hit: ['HIT', 'STALE', 'PRERENDER'],
+    miss: ['MISS', 'REVALIDATED'],
+    bypass: ['BYPASS'],
+};
 /** Cloudflare `cf-cache-status`. */
 export function classifyCloudflare(value) {
-    const v = value.trim().toUpperCase();
-    switch (v) {
-        case 'HIT':
-        case 'STALE':
-        case 'UPDATING':
-        case 'REVALIDATED':
-            return { status: 'hit', layer: 'edge', detail: v };
-        case 'MISS':
-        case 'EXPIRED':
-            return { status: 'miss', layer: '', detail: v };
-        case 'BYPASS':
-        case 'DYNAMIC':
-        case 'NONE':
-        case 'UNKNOWN':
-            return { status: 'bypass', layer: '', detail: v };
-        default:
-            return unknownWith(v);
-    }
+    return classifyValue(value, CLOUDFLARE);
 }
 /** Vercel `x-vercel-cache`. */
 export function classifyVercel(value) {
-    const v = value.trim().toUpperCase();
-    switch (v) {
-        case 'HIT':
-        case 'STALE':
-        case 'PRERENDER':
-            return { status: 'hit', layer: 'edge', detail: v };
-        case 'MISS':
-        case 'REVALIDATED':
-            return { status: 'miss', layer: '', detail: v };
-        case 'BYPASS':
-            return { status: 'bypass', layer: '', detail: v };
-        default:
-            return unknownWith(v);
-    }
+    return classifyValue(value, VERCEL);
 }
 const CLOUDFRONT_RE = /^\s*([A-Za-z]+)\s+from\s+cloudfront\s*$/i;
 export function isCloudFrontXCache(value) {
