@@ -67,3 +67,15 @@ test('text table', () => {
     ].join('\n')
   );
 });
+
+test('rows: no p95 for a Trend k6 reports as zeros because it had no samples', () => {
+  const rows = cdnCacheSummaryRows({
+    metrics: {
+      cdn_cache_bypassed: m({ count: 3 }),
+      cdn_cache_hit_duration: m({ 'p(95)': 0 }),
+      cdn_cache_miss_duration: m({ 'p(95)': 0 }),
+    },
+  });
+  assert.equal(rows[0].hitP95, null);
+  assert.equal(rows[0].missP95, null);
+});

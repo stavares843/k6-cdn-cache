@@ -299,10 +299,13 @@ export function cdnCacheSummaryRows(data: SummaryData, cfg?: SummaryConfig): Sum
       unknown: count('unknown'),
       requests: 0,
       hitRate: null,
-      hitP95: value(data, HIT_DURATION_METRIC + s.selector, 'p(95)'),
-      missP95: value(data, MISS_DURATION_METRIC + s.selector, 'p(95)'),
+      hitP95: null,
+      missP95: null,
     };
     row.requests = row.hits + row.misses + row.bypassed + row.unknown;
+    // k6 reports a Trend with no samples as zeros, so a p95 needs at least one sample
+    if (row.hits > 0) row.hitP95 = value(data, HIT_DURATION_METRIC + s.selector, 'p(95)');
+    if (row.misses > 0) row.missP95 = value(data, MISS_DURATION_METRIC + s.selector, 'p(95)');
     const passes = value(data, HIT_RATE_METRIC + s.selector, 'passes');
     const fails = value(data, HIT_RATE_METRIC + s.selector, 'fails');
     if (passes !== null && fails !== null && passes + fails > 0) row.hitRate = passes / (passes + fails);
