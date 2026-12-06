@@ -58,7 +58,8 @@ function runK6(env: Record<string, string>): Promise<{ code: number | null; out:
   });
 }
 
-test('real k6 run: counts, hit rate, durations and the summary table', { skip, timeout: 120000 }, async (t) => {
+/** Runs k6 against a fresh server; the server and the summary files are removed after the test. */
+async function runAgainstServer(t: { after(fn: () => void): void }, env: Record<string, string> = {}) {
   const { server, base } = await startServer();
   const dir = mkdtempSync(join(tmpdir(), 'k6cdn-int-'));
   t.after(() => {
@@ -67,11 +68,15 @@ test('real k6 run: counts, hit rate, durations and the summary table', { skip, t
   });
   const summaryJson = join(dir, 'summary.json');
   const summaryTxt = join(dir, 'summary.txt');
+  const r = await runK6({ BASE_URL: base, SUMMARY_JSON: summaryJson, SUMMARY_TXT: summaryTxt, ...env });
+  return { ...r, summaryJson, summaryTxt };
+}
 
-  const r = await runK6({ BASE_URL: base, SUMMARY_JSON: summaryJson, SUMMARY_TXT: summaryTxt });
+test('real k6 run: counts, hit rate, durations and the summary table', { skip, timeout: 120000 }, async (t) => {
+  const r = await runAgainstServer(t);
   assert.equal(r.code, 0, r.out);
 
-  const metrics = JSON.parse(readFileSync(summaryJson, 'utf8')).metrics;
+  const metrics = JSON.parse(readFileSync(r.summaryJson, 'utf8')).metrics;
   const count = (key: string) => (metrics[key] ? metrics[key].values.count : 0);
   // 10 iterations; hits: cf-hit, fastly, cloudfront, netlify; misses: cf-miss, vercel
   assert.equal(count('cdn_cache_hits'), 40);
@@ -86,7 +91,7 @@ test('real k6 run: counts, hit rate, durations and the summary table', { skip, t
   assert.equal(count('cdn_cache_misses{name:GET /none}'), 0, 'unknown is never a miss');
   assert.ok(metrics.cdn_cache_miss_duration.values['p(95)'] > metrics.cdn_cache_hit_duration.values['p(95)'], 'misses are slower');
 
-  const text = readFileSync(summaryTxt, 'utf8');
+  const text = readFileSync(r.summaryTxt, 'utf8');
   const row = (route: string, provider: string) => text.split('\n').find((l) => l.trim().split(/\s{2,}/).slice(0, 2).join('|') === route + '|' + provider);
   assert.match(row('(all)', '(all)') || '', /\s80\s+40\s+20\s+10\s+10\s+66\.67%/);
   assert.match(row('GET /netlify', 'netlify') || '', /\s10\s+10\s+0\s+0\s+0\s+100\.00%/);
@@ -97,28 +102,15 @@ test('real k6 run: counts, hit rate, durations and the summary table', { skip, t
 });
 
 test('real k6 run: a hit rate under the threshold fails the run', { skip, timeout: 120000 }, async (t) => {
-  const { server, base } = await startServer();
-  const dir = mkdtempSync(join(tmpdir(), 'k6cdn-int-'));
-  t.after(() => {
-    server.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-  const r = await runK6({ BASE_URL: base, MIN_HIT_RATE: '0.9', SUMMARY_JSON: join(dir, 's.json'), SUMMARY_TXT: join(dir, 's.txt') });
+  const r = await runAgainstServer(t, { MIN_HIT_RATE: '0.9' });
   // 99 is k6's exit code for failed thresholds
   assert.equal(r.code, 99, r.out);
 });
 
 test('real k6 run: an explicit provider tags a response that lacks its own headers', { skip, timeout: 120000 }, async (t) => {
-  const { server, base } = await startServer();
-  const dir = mkdtempSync(join(tmpdir(), 'k6cdn-int-'));
-  t.after(() => {
-    server.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-  const summaryJson = join(dir, 's.json');
-  const r = await runK6({ BASE_URL: base, FASTLY_BARE: '1', FASTLY_MIN_HIT_RATE: '0.95', SUMMARY_JSON: summaryJson, SUMMARY_TXT: join(dir, 's.txt') });
+  const r = await runAgainstServer(t, { FASTLY_BARE: '1', FASTLY_MIN_HIT_RATE: '0.95' });
   assert.equal(r.code, 99, r.out);
-  const metrics = JSON.parse(readFileSync(summaryJson, 'utf8')).metrics;
+  const metrics = JSON.parse(readFileSync(r.summaryJson, 'utf8')).metrics;
   assert.equal(metrics['cdn_cache_hit_rate{cdn_provider:fastly}'].values.fails, 10);
   assert.equal(metrics['cdn_cache_hit_rate{cdn_provider:fastly}'].thresholds['rate>=0.95'].ok, false);
   assert.equal(metrics.cdn_cache_hit_rate.thresholds['rate>=0.5'].ok, true);
