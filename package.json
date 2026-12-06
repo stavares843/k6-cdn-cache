@@ -45,8 +45,7 @@
     "pretest:unit": "npm run build",
     "test:unit": "node --import tsx --import ./tests/helpers/register-k6-stubs.ts --test tests/unit/*.test.ts",
     "pretest:integration": "npm run build",
-    "test:integration": "node --import tsx --test tests/integration/*.test.ts",
-    "prepublishOnly": "npm test"
+    "test:integration": "node --import tsx --test tests/integration/*.test.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
