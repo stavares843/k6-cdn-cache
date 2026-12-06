@@ -105,6 +105,10 @@ test('CloudFront x-cache: Hit, RefreshHit, Miss and generated responses', () => 
   check({ 'x-cache': 'Error from cloudfront', ...extra }, { status: 'bypass', provider: 'cloudfront', detail: 'Error' });
   check({ 'x-cache': 'LimitExceeded from cloudfront' }, { status: 'bypass', provider: 'cloudfront' });
   check({ 'x-cache': 'FunctionGeneratedResponse from cloudfront' }, { status: 'bypass', provider: 'cloudfront' });
+  for (const kind of ['Redirect', 'CapacityExceeded', 'LambdaExecutionError', 'LambdaGeneratedResponse']) {
+    check({ 'x-cache': kind + ' from cloudfront', ...extra }, { status: 'bypass', provider: 'cloudfront', detail: kind });
+  }
+  check({ 'x-cache': 'OriginShieldHit from cloudfront', ...extra }, { status: 'hit', provider: 'cloudfront', layer: 'shield', detail: 'OriginShieldHit' });
   check({ 'x-cache': 'Teleported from cloudfront' }, { status: 'unknown', provider: 'cloudfront', detail: 'Teleported' });
 });
 
@@ -126,6 +130,8 @@ test('Netlify Cache-Status: documented edge and durable examples', () => {
   check({ 'cache-status': '"Netlify Edge"; hit' }, { status: 'hit', provider: 'netlify', layer: 'edge' });
   check({ 'cache-status': '"Netlify Edge"; fwd=miss' }, { status: 'miss', provider: 'netlify' });
   check({ 'cache-status': '"Netlify Edge"; fwd=stale' }, { status: 'miss', provider: 'netlify' });
+  check({ 'cache-status': '"Netlify Edge"; fwd=vary-miss' }, { status: 'miss', provider: 'netlify' });
+  check({ 'cache-status': '"Netlify Edge"; fwd=partial' }, { status: 'miss', provider: 'netlify' });
   check({ 'cache-status': '"Netlify Edge"; hit; fwd=stale' }, { status: 'hit', provider: 'netlify', layer: 'edge' });
   // two header lines, as k6 delivers them
   check({ 'cache-status': ['"Netlify Edge"; fwd=miss', '"Netlify Durable"; hit; ttl=1234'] }, { status: 'hit', provider: 'netlify', layer: 'shield' });
@@ -141,6 +147,8 @@ test('RFC 9211 Cache-Status: the examples from the RFC', () => {
   check({ 'cache-status': 'ExampleCache; fwd=stale; fwd-status=304' }, { status: 'miss' });
   check({ 'cache-status': 'ExampleCache; fwd=uri-miss; collapsed' }, { status: 'miss' });
   check({ 'cache-status': 'ExampleCache; fwd=uri-miss; collapsed=?0' }, { status: 'miss' });
+  check({ 'cache-status': 'ExampleCache; fwd=vary-miss' }, { status: 'miss', detail: 'ExampleCache:fwd=vary-miss' });
+  check({ 'cache-status': 'ExampleCache; fwd=partial' }, { status: 'miss', detail: 'ExampleCache:fwd=partial' });
   check({ 'cache-status': 'ExampleCache; hit; detail=MEMORY' }, { status: 'hit' });
   check({ 'cache-status': 'OriginCache; hit; ttl=1100, "CDN Company Here"; hit; ttl=545' }, { status: 'hit', layer: 'edge' });
 });
