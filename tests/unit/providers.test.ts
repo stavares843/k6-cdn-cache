@@ -89,7 +89,12 @@ test('Akamai: parent hit, not cacheable, unknown codes', () => {
   check({ 'x-cache': edge, 'x-cache-remote': parent }, { status: 'miss' }, { edgeOnly: true });
   check({ 'x-cache': edge, 'x-check-cacheable': 'NO' }, { status: 'bypass', detail: 'TCP_MISS;cacheable=NO' });
   check({ 'x-cache': 'TCP_DENIED from a23-45-67-89.deploy.akamaitechnologies.com' }, { status: 'unknown', provider: 'akamai', detail: 'TCP_DENIED' });
-  check({ 'x-check-cacheable': 'YES' }, { status: 'unknown', provider: 'akamai', detail: 'cacheable=YES' });
+  check({ 'x-check-cacheable': 'YES' }, { status: 'unknown', provider: 'akamai', detail: 'cacheable=YES' }, { provider: 'akamai' });
+});
+
+test('Akamai: a lone x-check-cacheable does not win auto-detection', () => {
+  check({ 'x-check-cacheable': 'YES', 'cache-status': 'ExampleCache; hit' }, { status: 'hit', provider: 'cache-status' });
+  check({ 'x-check-cacheable': 'YES' }, { status: 'unknown', provider: 'none' });
 });
 
 test('CloudFront x-cache: Hit, RefreshHit, Miss and generated responses', () => {

@@ -337,7 +337,8 @@ function byProvider(headers, provider, edgeOnly, explicit) {
             const check = h('x-check-cacheable');
             if (v !== undefined && isAkamaiXCache(v))
                 return result('akamai', classifyAkamai(v, h('x-cache-remote'), check, edgeOnly));
-            return check === undefined ? null : result('akamai', classifyAkamai(undefined, undefined, check, edgeOnly));
+            // Without x-cache, x-check-cacheable alone is too weak to detect Akamai.
+            return check === undefined || !explicit ? null : result('akamai', classifyAkamai(undefined, undefined, check, edgeOnly));
         }
         case 'netlify': {
             const entries = parseCacheStatus(h('cache-status'));
