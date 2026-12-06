@@ -210,7 +210,6 @@ export interface SummaryConfig {
   routes?: string[];
   /** Providers to get their own rows. */
   providers?: Provider[];
-  /** Tag that names the route. Default "name". */
   routeTag?: string;
 }
 
