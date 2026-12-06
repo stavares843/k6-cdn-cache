@@ -126,6 +126,10 @@ this table.
 They are starting points. Pass a config instead of a name for full control:
 `cdnCacheThresholds({ minHitRate: 0.9, maxUnknownRate: 0, providers: { fastly: 0.95 } })`.
 
+A per-provider threshold with no samples passes in k6. If a provider is never
+detected, for example because a proxy strips its headers, its threshold cannot
+fail; pass `provider` to `trackCache` to tag those responses with it.
+
 ### Metrics
 
 | Metric | Type | Recorded |
@@ -156,7 +160,9 @@ tags.
 Options:
 
 - `provider`: read only one provider's headers, for example when a CDN sits in
-  front of another one and you care about the inner one. Default `auto`.
+  front of another one and you care about the inner one. Every response is
+  then tagged with that provider, even when its own identifying headers (such
+  as Fastly's `x-served-by`) are stripped. Default `auto`.
 - `edgeOnly`: count only a hit at the edge. By default a miss at the edge that
   hits a shield or parent tier is a hit (`cache_layer: shield`), because the
   origin was not contacted.

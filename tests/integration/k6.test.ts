@@ -30,6 +30,7 @@ const ROUTES: Record<string, { headers: Record<string, string | string[]>; delay
   '/cloudfront': { headers: { 'X-Cache': 'Hit from cloudfront', 'X-Amz-Cf-Pop': 'AMS58-P4' }, delay: 0 },
   '/vercel': { headers: { 'X-Vercel-Cache': 'MISS' }, delay: 40 },
   '/netlify': { headers: { 'Cache-Status': ['"Netlify Edge"; fwd=miss', '"Netlify Durable"; hit; ttl=1234'] }, delay: 0 },
+  '/fastly-bare': { headers: { 'X-Cache': 'MISS' }, delay: 0 },
   '/none': { headers: {}, delay: 0 },
 };
 
@@ -105,4 +106,20 @@ test('real k6 run: a hit rate under the threshold fails the run', { skip, timeou
   const r = await runK6({ BASE_URL: base, MIN_HIT_RATE: '0.9', SUMMARY_JSON: join(dir, 's.json'), SUMMARY_TXT: join(dir, 's.txt') });
   // 99 is k6's exit code for failed thresholds
   assert.equal(r.code, 99, r.out);
+});
+
+test('real k6 run: an explicit provider tags a response that lacks its own headers', { skip, timeout: 120000 }, async (t) => {
+  const { server, base } = await startServer();
+  const dir = mkdtempSync(join(tmpdir(), 'k6cdn-int-'));
+  t.after(() => {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const summaryJson = join(dir, 's.json');
+  const r = await runK6({ BASE_URL: base, FASTLY_BARE: '1', FASTLY_MIN_HIT_RATE: '0.95', SUMMARY_JSON: summaryJson, SUMMARY_TXT: join(dir, 's.txt') });
+  assert.equal(r.code, 99, r.out);
+  const metrics = JSON.parse(readFileSync(summaryJson, 'utf8')).metrics;
+  assert.equal(metrics['cdn_cache_hit_rate{cdn_provider:fastly}'].values.fails, 10);
+  assert.equal(metrics['cdn_cache_hit_rate{cdn_provider:fastly}'].thresholds['rate>=0.95'].ok, false);
+  assert.equal(metrics.cdn_cache_hit_rate.thresholds['rate>=0.5'].ok, true);
 });

@@ -170,4 +170,6 @@ test('an explicit provider reads only that provider', () => {
   check({ 'cf-cache-status': 'HIT', 'x-vercel-cache': 'MISS' }, { provider: 'vercel', status: 'miss' }, { provider: 'vercel' });
   check({ 'cf-cache-status': 'HIT' }, { provider: 'fastly', status: 'unknown' }, { provider: 'fastly' });
   check({ 'x-cache': 'Hit from cloudfront' }, { provider: 'fastly', status: 'unknown' }, { provider: 'fastly' });
+  check({ 'x-cache': 'MISS' }, { provider: 'fastly', status: 'miss' }, { provider: 'fastly' });
+  check({ 'x-cache-hits': '2' }, { provider: 'x-cache', status: 'hit' }, { provider: 'x-cache' });
 });

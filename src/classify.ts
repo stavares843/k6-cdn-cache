@@ -373,8 +373,11 @@ function byProvider(headers: HeaderBag, provider: Provider, edgeOnly: boolean, e
     case 'x-cache': {
       const v = h('x-cache');
       const hits = h('x-cache-hits');
-      if (v !== undefined && isPlainXCache(v)) return result(fastlyHint(headers) ? 'fastly' : 'x-cache', classifyXCacheList(v, hits, edgeOnly));
-      if (v === undefined && hits !== undefined) return result('fastly', classifyXCacheList(undefined, hits, edgeOnly));
+      if (v !== undefined && isPlainXCache(v)) {
+        const tag = explicit ? provider : fastlyHint(headers) ? 'fastly' : 'x-cache';
+        return result(tag, classifyXCacheList(v, hits, edgeOnly));
+      }
+      if (v === undefined && hits !== undefined) return result(explicit ? provider : 'fastly', classifyXCacheList(undefined, hits, edgeOnly));
       if (explicit && v !== undefined) return result(provider, unknownWith(v.trim()));
       return null;
     }
