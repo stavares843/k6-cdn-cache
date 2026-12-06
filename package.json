@@ -1,0 +1,55 @@
+{
+  "name": "k6-cdn-cache",
+  "version": "0.1.0",
+  "description": "Classify every k6 response as a CDN cache hit, miss, bypass or unknown from Cloudflare, Fastly, Akamai, CloudFront, Vercel, Netlify and RFC 9211 headers, and fail the run below a hit-rate threshold",
+  "type": "module",
+  "exports": {
+    "./k6": {
+      "types": "./k6/index.d.ts",
+      "default": "./k6/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "k6",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "k6",
+    "cdn",
+    "cache",
+    "hit-rate",
+    "load-testing",
+    "cloudflare",
+    "fastly",
+    "akamai",
+    "cloudfront",
+    "cache-status"
+  ],
+  "license": "MIT",
+  "author": "Sara Tavares",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stavares843/k6-cdn-cache.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "node -e \"require('fs').rmSync('k6',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "pretest": "npm run build",
+    "test": "node --import tsx --import ./tests/helpers/register-k6-stubs.ts --test tests/unit/*.test.ts tests/integration/*.test.ts",
+    "pretest:unit": "npm run build",
+    "test:unit": "node --import tsx --import ./tests/helpers/register-k6-stubs.ts --test tests/unit/*.test.ts",
+    "pretest:integration": "npm run build",
+    "test:integration": "node --import tsx --test tests/integration/*.test.ts",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}
