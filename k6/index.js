@@ -25,9 +25,7 @@ export const cacheHits = new Counter(COUNTER_METRICS.hit);
 export const cacheMisses = new Counter(COUNTER_METRICS.miss);
 export const cacheBypassed = new Counter(COUNTER_METRICS.bypass);
 export const cacheUnknown = new Counter(COUNTER_METRICS.unknown);
-/** Trend of `res.timings.duration` for hits. */
 export const cacheHitDuration = new Trend(HIT_DURATION_METRIC, true);
-/** Trend of `res.timings.duration` for misses. */
 export const cacheMissDuration = new Trend(MISS_DURATION_METRIC, true);
 const COUNTERS = {
     hit: cacheHits,
@@ -81,7 +79,6 @@ function checkTagValue(value) {
 function num(value) {
     return String(Math.round(value * 1e6) / 1e6);
 }
-/** Builds k6 thresholds from a preset name or a config, with overrides on top. */
 export function cdnCacheThresholds(preset, overrides) {
     let base;
     if (typeof preset === 'string') {
@@ -213,7 +210,6 @@ function pad(text, width, right) {
         s = right ? ' ' + s : s + ' ';
     return s;
 }
-/** The end-of-test table as text, for `handleSummary`. */
 export function cdnCacheTextSummary(data, cfg) {
     const rows = cdnCacheSummaryRows(data, cfg);
     const pct = (v) => (v === null ? '-' : (v * 100).toFixed(2) + '%');

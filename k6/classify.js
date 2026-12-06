@@ -43,11 +43,9 @@ const VERCEL = {
     miss: ['MISS', 'REVALIDATED'],
     bypass: ['BYPASS'],
 };
-/** Cloudflare `cf-cache-status`. */
 export function classifyCloudflare(value) {
     return classifyValue(value, CLOUDFLARE);
 }
-/** Vercel `x-vercel-cache`. */
 export function classifyVercel(value) {
     return classifyValue(value, VERCEL);
 }

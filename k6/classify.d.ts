@@ -34,9 +34,7 @@ export type Classification = {
 };
 /** Case-insensitive header lookup. Several header lines are joined with ", ", as k6 does. */
 export declare function getHeader(headers: HeaderBag, name: string): string | undefined;
-/** Cloudflare `cf-cache-status`. */
 export declare function classifyCloudflare(value: string): Classification;
-/** Vercel `x-vercel-cache`. */
 export declare function classifyVercel(value: string): Classification;
 export declare function isCloudFrontXCache(value: string): boolean;
 /** CloudFront `x-cache: <Result> from cloudfront`. */

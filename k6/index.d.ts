@@ -1,7 +1,6 @@
 import type { CacheResult, CacheStatus, ClassifyOptions, HeaderBag, Provider } from './classify.js';
 export { classifyAge, classifyAkamai, classifyCache, classifyCacheStatusEntries, classifyCloudFront, classifyCloudflare, classifyVercel, classifyXCacheList, DETECTION_ORDER, getHeader, parseCacheStatus, } from './classify.js';
 export type { CacheLayer, CacheResult, CacheStatus, CacheStatusEntry, Classification, ClassifyOptions, HeaderBag, Provider, } from './classify.js';
-/** Tag set accepted by k6 metrics. */
 export type Tags = Record<string, string | number | boolean>;
 /** The parts of a k6 metric this module uses. */
 export interface MetricLike {
@@ -33,9 +32,7 @@ export declare const cacheHits: MetricLike;
 export declare const cacheMisses: MetricLike;
 export declare const cacheBypassed: MetricLike;
 export declare const cacheUnknown: MetricLike;
-/** Trend of `res.timings.duration` for hits. */
 export declare const cacheHitDuration: MetricLike;
-/** Trend of `res.timings.duration` for misses. */
 export declare const cacheMissDuration: MetricLike;
 export interface TrackOptions extends ClassifyOptions {
     /** Added to every sample. Pass the request's `name` tag to get per-route rows. */
@@ -59,7 +56,6 @@ export interface ThresholdConfig {
     maxUnknownRate?: number;
     /** Per-route minimum hit rate, keyed by the route tag value. */
     routes?: Record<string, number>;
-    /** Per-provider minimum hit rate. */
     providers?: Partial<Record<Provider, number>>;
     /** Tag that names the route. Default "name". */
     routeTag?: string;
@@ -71,14 +67,11 @@ export interface ThresholdConfig {
 export type PresetName = 'static-assets' | 'pages' | 'api' | 'observe';
 /** Starting points; tune them to your traffic. `observe` only watches unknowns. */
 export declare const THRESHOLD_PRESETS: Record<PresetName, ThresholdConfig>;
-/** Builds k6 thresholds from a preset name or a config, with overrides on top. */
 export declare function cdnCacheThresholds(preset: PresetName | ThresholdConfig, overrides?: ThresholdConfig): Thresholds;
 /** Concatenates threshold lists per metric key. Neither input is changed. */
 export declare function mergeThresholds(...sets: (Thresholds | null | undefined)[]): Thresholds;
 export interface SummaryConfig {
-    /** Route tag values to get their own rows. */
     routes?: string[];
-    /** Providers to get their own rows. */
     providers?: Provider[];
     routeTag?: string;
 }
@@ -110,5 +103,4 @@ export interface SummaryData {
 }
 /** One row per scope that saw responses; the (all) row is always there. */
 export declare function cdnCacheSummaryRows(data: SummaryData, cfg?: SummaryConfig): SummaryRow[];
-/** The end-of-test table as text, for `handleSummary`. */
 export declare function cdnCacheTextSummary(data: SummaryData, cfg?: SummaryConfig): string;

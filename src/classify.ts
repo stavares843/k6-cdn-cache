@@ -99,12 +99,10 @@ const VERCEL: ValueTable = {
   bypass: ['BYPASS'],
 };
 
-/** Cloudflare `cf-cache-status`. */
 export function classifyCloudflare(value: string): Classification {
   return classifyValue(value, CLOUDFLARE);
 }
 
-/** Vercel `x-vercel-cache`. */
 export function classifyVercel(value: string): Classification {
   return classifyValue(value, VERCEL);
 }

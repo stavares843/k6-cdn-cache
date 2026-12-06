@@ -28,7 +28,6 @@ export type {
   Provider,
 } from './classify.js';
 
-/** Tag set accepted by k6 metrics. */
 export type Tags = Record<string, string | number | boolean>;
 
 /** The parts of a k6 metric this module uses. */
@@ -68,9 +67,7 @@ export const cacheHits: MetricLike = new Counter(COUNTER_METRICS.hit);
 export const cacheMisses: MetricLike = new Counter(COUNTER_METRICS.miss);
 export const cacheBypassed: MetricLike = new Counter(COUNTER_METRICS.bypass);
 export const cacheUnknown: MetricLike = new Counter(COUNTER_METRICS.unknown);
-/** Trend of `res.timings.duration` for hits. */
 export const cacheHitDuration: MetricLike = new Trend(HIT_DURATION_METRIC, true);
-/** Trend of `res.timings.duration` for misses. */
 export const cacheMissDuration: MetricLike = new Trend(MISS_DURATION_METRIC, true);
 
 const COUNTERS: Record<CacheStatus, MetricLike> = {
@@ -122,7 +119,6 @@ export interface ThresholdConfig {
   maxUnknownRate?: number;
   /** Per-route minimum hit rate, keyed by the route tag value. */
   routes?: Record<string, number>;
-  /** Per-provider minimum hit rate. */
   providers?: Partial<Record<Provider, number>>;
   /** Tag that names the route. Default "name". */
   routeTag?: string;
@@ -157,7 +153,6 @@ function num(value: number): string {
   return String(Math.round(value * 1e6) / 1e6);
 }
 
-/** Builds k6 thresholds from a preset name or a config, with overrides on top. */
 export function cdnCacheThresholds(preset: PresetName | ThresholdConfig, overrides?: ThresholdConfig): Thresholds {
   let base: ThresholdConfig;
   if (typeof preset === 'string') {
@@ -206,9 +201,7 @@ export function mergeThresholds(...sets: (Thresholds | null | undefined)[]): Thr
 }
 
 export interface SummaryConfig {
-  /** Route tag values to get their own rows. */
   routes?: string[];
-  /** Providers to get their own rows. */
   providers?: Provider[];
   routeTag?: string;
 }
@@ -320,7 +313,6 @@ function pad(text: string, width: number, right: boolean): string {
   return s;
 }
 
-/** The end-of-test table as text, for `handleSummary`. */
 export function cdnCacheTextSummary(data: SummaryData, cfg?: SummaryConfig): string {
   const rows = cdnCacheSummaryRows(data, cfg);
   const pct = (v: number | null) => (v === null ? '-' : (v * 100).toFixed(2) + '%');
