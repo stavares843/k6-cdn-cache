@@ -1,5 +1,7 @@
 # k6-cdn-cache
 
+[![npm](https://img.shields.io/npm/v/k6-cdn-cache)](https://www.npmjs.com/package/k6-cdn-cache)
+
 Measure the CDN cache hit rate of a k6 load test, and fail the run when it
 drops below a threshold.
 
