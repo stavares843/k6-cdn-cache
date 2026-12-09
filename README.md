@@ -36,19 +36,16 @@ k6 does not read `node_modules`, so import the file directly. By URL, pinned
 to a version:
 
 ```js
-import { trackCache } from 'https://raw.githubusercontent.com/stavares843/k6-cdn-cache/v0.1.0/k6/index.js';
-// or, from December 8, 2026:
 import { trackCache } from 'https://cdn.jsdelivr.net/npm/k6-cdn-cache@0.1.0/k6/index.js';
+// or from GitHub:
+import { trackCache } from 'https://raw.githubusercontent.com/stavares843/k6-cdn-cache/v0.1.0/k6/index.js';
 ```
-
-Not on npm yet: the first npm release is on December 8, 2026. The GitHub URL
-works now; the jsDelivr URL works from that date.
 
 or copied next to your script, which keeps runs offline and reviewable. The
 module is two files, `index.js` and `classify.js`, so copy the folder:
 
 ```sh
-npm install --save-dev github:stavares843/k6-cdn-cache
+npm install --save-dev k6-cdn-cache
 cp -R node_modules/k6-cdn-cache/k6 load/k6-cdn-cache
 ```
 
