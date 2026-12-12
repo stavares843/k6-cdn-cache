@@ -274,3 +274,7 @@ a real k6 installed by `grafana/setup-k6-action`.
 - **Headers can be stripped or rewritten** by a proxy or a CDN in front of
   another one. That shows up as unknown, or as the outer CDN's status.
 - **A failed request (status 0) is unknown**, with the error in `detail`.
+
+## Related tools
+
+- [k6-server-timing](https://github.com/stavares843/k6-server-timing): break k6 response times into app, DB and upstream time
